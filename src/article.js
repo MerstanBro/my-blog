@@ -112,6 +112,38 @@
     }, 1500);
   });
 
+  /* ---------- copy a poetry card ---------- */
+  article.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy-poem]");
+    if (!button) return;
+    const card = button.closest("[data-poem-card]");
+    if (!card) return;
+    const isRtl = card.getAttribute("dir") === "rtl";
+    const stanzas = [...card.querySelectorAll(".poem-stanza")]
+      .map((stanza) =>
+        [...stanza.querySelectorAll(".bayt")]
+          .map((bayt) => {
+            const sadr = bayt.querySelector(".sadr")?.textContent.trim() || "";
+            const ajuz = bayt.querySelector(".ajuz")?.textContent.trim() || "";
+            return ajuz ? `${sadr} ... ${ajuz}` : sadr;
+          })
+          .join("\n"),
+      )
+      .join("\n\n");
+    const poet = card.querySelector(".poem-poet")?.textContent.trim();
+    const text = [stanzas, poet && `— ${poet}`].filter(Boolean).join("\n\n");
+    const defaultLabel = button.dataset.label || (isRtl ? "نسخ" : "Copy");
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = isRtl ? "تم النسخ" : "Copied";
+    } catch {
+      button.textContent = isRtl ? "حدّد النص" : "Select text";
+    }
+    setTimeout(() => {
+      button.textContent = defaultLabel;
+    }, 1500);
+  });
+
   /* ---------- newer / older articles ---------- */
   const nav = document.querySelector("[data-post-nav]");
   if (nav) {
