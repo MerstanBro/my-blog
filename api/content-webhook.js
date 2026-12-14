@@ -15,7 +15,7 @@
  * (likes, pending comments, leaderboard, manifest clear, site-cache).
  */
 
-import { allowedContentRef, shouldSkipRebuild } from "../lib/webhook.js";
+import { allowedContentRef, hasPublishableChanges, shouldSkipRebuild } from "../lib/webhook.js";
 
 export default async function handler(request, response) {
   if (request.method !== "POST") {
@@ -59,6 +59,15 @@ export default async function handler(request, response) {
       ok: true,
       skipped: true,
       reason: "Commit message contains [skip rebuild]",
+    });
+  }
+
+  const publishable = hasPublishableChanges(payload);
+  if (!publishable.ok) {
+    return response.status(200).json({
+      ok: true,
+      skipped: true,
+      reason: "No published content files changed (drafts/workspace-only push)",
     });
   }
 

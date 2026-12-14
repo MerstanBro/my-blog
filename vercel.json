@@ -7,8 +7,15 @@
     "api/likes.js": { "maxDuration": 15, "includeFiles": "lib/**" },
     "api/comments.js": { "maxDuration": 15, "includeFiles": "lib/**" },
     "api/leaderboard.js": { "maxDuration": 15, "includeFiles": "lib/**" },
-    "api/content-webhook.js": { "maxDuration": 10, "includeFiles": "lib/**" }
+    "api/content-webhook.js": { "maxDuration": 10, "includeFiles": "lib/**" },
+    "api/cron-sync.js": { "maxDuration": 15, "includeFiles": "lib/**" }
   },
+  "crons": [
+    {
+      "path": "/api/cron-sync",
+      "schedule": "0 3 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/fonts/(.*)",

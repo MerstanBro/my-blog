@@ -177,11 +177,12 @@ Notifications never block a like or comment from being saved, are HTML-escaped, 
 ## Auto-update when CMS content changes
 
 1. Vercel → **Settings** → **Git** → **Deploy Hooks** → create `cms-rebuild`
-2. Set `VERCEL_DEPLOY_HOOK_URL` and `GITLAB_WEBHOOK_SECRET` on Vercel
-3. GitLab content project → **Webhooks** → `https://anasmerstani.com/api/content-webhook` with the same secret, **Push events**
+2. Set `VERCEL_DEPLOY_HOOK_URL` and `GITLAB_WEBHOOK_SECRET` on Vercel (optionally `CRON_SECRET` for `/api/cron-sync`)
+3. GitLab content project → **Webhooks** → `https://anas-al-merstani.vercel.app/api/content-webhook` (or your custom domain) with the same secret, **Push events**
 
 ```
-CMS push (no [skip rebuild]) → /api/content-webhook → Vercel Deploy Hook → rebuild
+Published CMS push → /api/content-webhook (skips Drafts/, .obsidian/, [skip rebuild]) → Vercel Deploy Hook → rebuild
+Daily 03:00 UTC    → /api/cron-sync (only if rebuild-manifest.json has pending edits) → Vercel Deploy Hook → rebuild
 ```
 
-Runtime commits (likes, pending comments, leaderboard, manifest clear, site-cache) include `[skip rebuild]` and do not redeploy.
+Runtime commits (likes, pending comments, leaderboard, manifest clear, site-cache) include `[skip rebuild]` and do not redeploy. Draft-only and `.obsidian/` pushes are ignored automatically.
